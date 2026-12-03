@@ -2,277 +2,205 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hóa 10 – Sự hình thành liên kết ion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--c:#00e5ff;--m:#ff3df2;--bg:#05060f;--t:#e8f1ff}
+:root{--c:#5ef2ff;--v:#a78bfa;--p:#ff5cf0}
 *{box-sizing:border-box;margin:0}
-html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t);font-family:"Segoe UI",Roboto,Arial,sans-serif}
-#bg{position:fixed;inset:0;width:100%;height:100%}
-#deck{position:fixed;inset:0;perspective:1400px}
-.slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4vh 5vw;opacity:0;pointer-events:none;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .7s;transform:translateX(60%) rotateY(-65deg) translateZ(-500px)}
-.slide.prev{transform:translateX(-60%) rotateY(65deg) translateZ(-500px)}
-.slide.active{opacity:1;pointer-events:auto;transform:none}
-.card{width:min(1300px,100%);max-height:90vh;overflow:auto;padding:3.5vh 3.5vw;border-radius:24px;background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.02));border:1px solid rgba(0,229,255,.35);box-shadow:0 0 50px rgba(0,229,255,.18),inset 0 0 40px rgba(255,61,242,.07);backdrop-filter:blur(14px);transition:transform .15s;transform-style:preserve-3d}
-h1{font-size:clamp(2.6rem,8vw,6rem);line-height:1.1;background:linear-gradient(90deg,var(--c),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 30px rgba(0,229,255,.3)}
-h2{font-size:clamp(1.9rem,4.6vw,3.4rem);margin-bottom:2vh;color:var(--c);text-shadow:0 0 18px rgba(0,229,255,.6)}
-p,li{font-size:clamp(1.25rem,2.7vw,2rem);line-height:1.55;margin:.7vh 0}
-.tag{letter-spacing:.3em;font-size:clamp(1rem,1.8vw,1.4rem);color:var(--m);margin-bottom:2vh}
-.big{font-size:clamp(1.7rem,4vw,3rem);text-align:center;margin:2vh 0;color:#fff;text-shadow:0 0 14px var(--c)}
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.2vw;margin-top:1vh}
-.chip{padding:1.4vh .8vw;border-radius:14px;text-align:center;background:rgba(0,0,0,.35);border:1px solid;transition:transform .25s,box-shadow .25s;font-size:clamp(.95rem,1.8vw,1.35rem)}
-.chip:hover{transform:translateZ(60px) rotateX(10deg) scale(1.08)}
-.chip b{display:block;font-size:clamp(2rem,4vw,3.2rem)}
-.kl{border-color:var(--c);color:#bff6ff}.kl:hover{box-shadow:0 0 25px var(--c)}
-.pk{border-color:var(--m);color:#ffd0fb}.pk:hover{box-shadow:0 0 25px var(--m)}
-.row{display:flex;gap:2vw;align-items:center;flex-wrap:wrap}
-.row>*{flex:1 1 280px}
-canvas.stage{width:100%;border-radius:16px;background:rgba(0,0,0,.4);touch-action:none}
-button{cursor:pointer;border:1px solid var(--c);background:rgba(0,229,255,.12);color:var(--c);padding:1.2vh 2.4vw;border-radius:999px;font-size:clamp(1.1rem,2vw,1.6rem);margin-top:1vh;transition:.2s}
-button:hover{background:var(--c);color:#000;box-shadow:0 0 25px var(--c)}
-.eq{font-family:Consolas,monospace;color:#fff;text-align:center;font-size:clamp(1.5rem,3.4vw,2.6rem);margin:1vh 0}
-.hint{font-size:clamp(1rem,1.7vw,1.3rem);opacity:.7;text-align:center}
-#nav{position:fixed;bottom:2.2vh;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:5}
-#nav button{margin:0;padding:.6vh 1.2vw}
-.dot{width:12px;height:12px;border-radius:50%;background:#456;cursor:pointer;transition:.3s}
-.dot.on{background:var(--c);box-shadow:0 0 12px var(--c);transform:scale(1.4)}
-#bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--c),var(--m));box-shadow:0 0 12px var(--c);z-index:5;transition:width .6s}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}}
-
-body{font-family:"Exo 2","Segoe UI",Roboto,Arial,sans-serif}
-@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
-@keyframes spin{to{--a:360deg}}
-#aurora{position:fixed;inset:0;overflow:hidden}
-#aurora b{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(90px);opacity:.35;animation:drift 18s ease-in-out infinite alternate}
-#aurora b:nth-child(1){background:#00e5ff;left:-15vmax;top:-20vmax}
-#aurora b:nth-child(2){background:#ff3df2;right:-20vmax;bottom:-25vmax;animation-delay:-6s}
-#aurora b:nth-child(3){background:#6a3dff;left:30vw;top:20vh;width:40vmax;height:40vmax;opacity:.25;animation-delay:-12s}
-@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.2)}}
-.floor{position:fixed;left:-50%;bottom:-5vh;width:200%;height:60vh;opacity:.5;background:repeating-linear-gradient(90deg,rgba(0,229,255,.4) 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,rgba(255,61,242,.35) 0 2px,transparent 2px 70px);transform:perspective(400px) rotateX(72deg);transform-origin:50% 100%;-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%);animation:grid 2s linear infinite}
-@keyframes grid{from{background-position:0 0,0 0}to{background-position:0 70px,0 70px}}
-#num{position:fixed;right:3vw;bottom:1vh;font-size:clamp(6rem,16vw,14rem);font-weight:800;color:transparent;-webkit-text-stroke:2px rgba(0,229,255,.22);pointer-events:none;line-height:1}
-#glow{position:fixed;left:0;top:0;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,255,.18),transparent 65%);pointer-events:none;z-index:4;mix-blend-mode:screen}
-.card{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(10,12,40,.45))}
-.card::before{content:"";position:absolute;inset:0;border-radius:24px;padding:2px;background:conic-gradient(from var(--a),transparent 0 55%,var(--c),var(--m),transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;pointer-events:none}
-.card::after{content:"";position:absolute;inset:0;border-radius:24px;background:radial-gradient(circle 260px at var(--mx,50%) var(--my,20%),rgba(255,255,255,.13),transparent);pointer-events:none}
-.card>*{opacity:0;transform:translateY(40px) translateZ(-40px);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}
-.slide.active .card>*{opacity:1;transform:none}
-.slide:not(.active) .card>*{transition-delay:0s!important}
-h1{background:linear-gradient(90deg,var(--c),var(--m),var(--c));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:shim 4s linear infinite;font-weight:800;filter:drop-shadow(0 0 22px rgba(0,229,255,.45))}
-@keyframes shim{to{background-position:200% 0}}
-h2{font-weight:800}
-h2::after{content:"";display:block;height:4px;width:90px;margin-top:1vh;border-radius:4px;background:linear-gradient(90deg,var(--c),var(--m));box-shadow:0 0 14px var(--c)}
-.tag{display:inline-block;padding:.5vh 1.2vw;border:1px solid var(--m);border-radius:999px;background:rgba(255,61,242,.1);box-shadow:0 0 18px rgba(255,61,242,.3);font-weight:600}
-.eq,.big{padding:1.4vh 2vw;border-radius:16px;background:rgba(0,229,255,.07);border:1px solid rgba(0,229,255,.35);box-shadow:inset 0 0 30px rgba(0,229,255,.1),0 0 24px rgba(0,229,255,.12)}
-ul li{padding:1.4vh 1.5vw;margin:1.4vh 0;border-left:4px solid var(--c);border-radius:12px;background:linear-gradient(90deg,rgba(0,229,255,.12),rgba(255,255,255,.02))}
-li:nth-child(even){border-color:var(--m);background:linear-gradient(90deg,rgba(255,61,242,.12),rgba(255,255,255,.02))}
-.chip{animation:fl 4s ease-in-out infinite;backdrop-filter:blur(6px)}
-.chip:nth-child(odd){animation-delay:-2s}
-@keyframes fl{50%{translate:0 -7px}}
-.kl{background:linear-gradient(160deg,rgba(0,229,255,.2),rgba(0,0,0,.4))}
-.pk{background:linear-gradient(160deg,rgba(255,61,242,.2),rgba(0,0,0,.4))}
-canvas.stage{background:radial-gradient(ellipse at center,rgba(40,50,120,.5),rgba(0,0,0,.55));border:1px solid rgba(0,229,255,.25);box-shadow:inset 0 0 40px rgba(0,229,255,.1)}
-#nav{padding:.8vh 1.4vw;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(0,229,255,.3);backdrop-filter:blur(10px)}
-.hero{display:grid;grid-template-columns:1.5fr 1fr;column-gap:2vw;align-items:center}
-.hero>:not(.orb){grid-column:1}
-.hero h1{font-size:clamp(2.2rem,5.6vw,4.8rem)}
-.orb{grid-column:2;grid-row:1/span 4;width:min(340px,100%);aspect-ratio:1;justify-self:center;position:relative;transform-style:preserve-3d;animation:spin3 16s linear infinite}
-.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);box-shadow:0 0 22px var(--c),inset 0 0 22px var(--c);transform-style:preserve-3d;animation:ring 6s linear infinite}
-.orb i:nth-child(1){--r:0deg}.orb i:nth-child(2){--r:60deg;animation-duration:8s;border-color:var(--m);box-shadow:0 0 22px var(--m),inset 0 0 22px var(--m)}.orb i:nth-child(3){--r:120deg;animation-duration:10s}
-.orb i::after{content:"";position:absolute;top:-8px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:#ffe600;box-shadow:0 0 20px 4px #ffe600}
-.orb u{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--m) 40%,#6a0070);box-shadow:0 0 50px 12px rgba(255,61,242,.7);animation:pulse 2s ease-in-out infinite}
-@keyframes spin3{from{transform:perspective(800px) rotateX(-18deg) rotateY(0)}to{transform:perspective(800px) rotateX(-18deg) rotateY(360deg)}}
-@keyframes ring{from{transform:rotateY(var(--r)) rotateZ(0)}to{transform:rotateY(var(--r)) rotateZ(360deg)}}
-@keyframes pulse{50%{transform:scale(1.15)}}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.orb{grid-column:1;grid-row:auto;width:220px;order:-1}}
+html,body{height:100%;overflow:hidden;color:#eef3ff;font-family:"Be Vietnam Pro",system-ui,sans-serif;
+background:radial-gradient(900px 500px at 85% 15%,rgba(94,242,255,.14),transparent),radial-gradient(800px 500px at 5% 95%,rgba(167,139,250,.16),transparent),#04050c}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#bar{position:fixed;top:0;left:0;height:3px;z-index:9;background:linear-gradient(90deg,var(--c),var(--v),var(--p));box-shadow:0 0 14px var(--c);transition:width .7s}
+.s{position:fixed;left:5vw;top:50%;width:min(600px,90vw);max-height:86vh;overflow:auto;padding:clamp(22px,3.2vw,44px);border-radius:28px;
+background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);
+backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);
+opacity:0;pointer-events:none;filter:blur(14px);transform:translateY(calc(-50% + 40px)) scale(.97);transition:.8s cubic-bezier(.2,.8,.2,1)}
+.s.on{opacity:1;pointer-events:auto;filter:none;transform:translateY(-50%)}
+.s.wide{width:min(1150px,90vw)}
+.eb{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--c);border:1px solid rgba(94,242,255,.4);padding:.35em .9em;border-radius:99px;background:rgba(94,242,255,.08);margin-bottom:1.2rem}
+h1{font-size:clamp(2.6rem,6vw,5rem);line-height:1.02;font-weight:800;letter-spacing:-.04em}
+h2{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin-bottom:1rem}
+.gr{background:linear-gradient(90deg,var(--c),var(--v),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+p,li{font-size:clamp(1.1rem,1.9vw,1.5rem);line-height:1.6;color:#c9d4f2;margin:.6rem 0}
+ul{list-style:none;padding:0}b{color:#fff}
+.hint{font-size:.95rem;opacity:.6;margin-top:1.5rem}
+.box{margin:.9rem 0;padding:.9rem 1.2rem;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-left:4px solid var(--k,var(--c))}
+.eq{font-family:ui-monospace,Consolas,monospace;font-size:clamp(1.2rem,2.3vw,1.8rem);color:#fff;text-align:center;margin:.7rem 0;padding:.8rem;border-radius:16px;background:linear-gradient(90deg,rgba(94,242,255,.12),rgba(255,92,240,.12));border:1px solid rgba(255,255,255,.15)}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin-top:1.2rem}
+.chip{padding:1rem .6rem;border-radius:18px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:clamp(.9rem,1.3vw,1.1rem);color:#c9d4f2;transition:.3s}
+.chip:hover{transform:translateY(-6px);box-shadow:0 12px 40px -8px var(--k);border-color:var(--k)}
+.chip b{display:block;font-size:clamp(1.8rem,3.2vw,2.8rem);color:var(--k)}
+.btn{font:inherit;font-weight:700;cursor:pointer;color:#04050c;background:linear-gradient(90deg,var(--c),var(--v));border:0;padding:.8rem 1.7rem;border-radius:99px;font-size:1.1rem;box-shadow:0 0 30px rgba(94,242,255,.45);transition:.2s;margin-top:.8rem}
+.btn:hover{transform:scale(1.06)}
+#nav{position:fixed;bottom:2.5vh;left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px)}
+#nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;cursor:pointer}
+#nav button:hover{background:var(--c);color:#000}
+#cnt{font-weight:600;letter-spacing:.1em;min-width:70px;text-align:center}
+@media(max-width:800px){.s{top:auto;bottom:80px;left:4vw;width:92vw!important;max-height:52vh;transform:translateY(40px)}.s.on{transform:none}.g{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<div id="aurora"><b></b><b></b><b></b></div><div class="floor"></div><div id="num">01</div><canvas id="bg"></canvas><div id="bar"></div><div id="glow"></div>
+<canvas id="c"></canvas><div id="bar"></div>
 
-<div id="deck">
-  <section class="slide">
-    <div class="card hero"><div class="orb"><i></i><i></i><i></i><u></u></div>
-      <div class="tag">HÓA HỌC 10</div>
-      <h1>SỰ HÌNH THÀNH<br>LIÊN KẾT ION</h1>
-      <p style="margin-top:3vh;opacity:.85">Electron nhảy từ nguyên tử này sang nguyên tử khác – và hai ion trái dấu "dính" chặt vào nhau ⚡</p>
-      <p class="hint" style="margin-top:3vh">Bấm → hoặc vuốt để chuyển slide</p>
-    </div>
-  </section>
+<section class="s on">
+  <span class="eb">Hóa học 10</span>
+  <h1>Sự hình thành<br><span class="gr">liên kết ion</span></h1>
+  <p>Electron nhảy từ nguyên tử này sang nguyên tử khác. Hai ion trái dấu hút nhau và tạo thành hợp chất.</p>
+  <div class="hint">Dùng phím ← → hoặc vuốt để chuyển slide</div>
+</section>
 
-  <section class="slide">
-    <div class="card">
-      <div class="tag">CÂU 1</div>
-      <h2>Xu hướng cho, nhận electron</h2>
-      <p>Nguyên tử có xu hướng <b>nhường</b> hoặc <b>nhận</b> electron để đạt cấu hình electron bền vững. Dựa vào số electron lớp ngoài cùng:</p>
-      <div class="grid" id="chips"></div>
-      <p class="hint" style="margin-top:2vh">Rê chuột vào từng ô để xem hiệu ứng 3D</p>
-    </div>
-  </section>
+<section class="s wide">
+  <span class="eb">Câu 1</span>
+  <h2>Xu hướng <span class="gr">cho, nhận electron</span></h2>
+  <p>Nguyên tử nhường hoặc nhận electron để đạt cấu hình electron bền vững, dựa vào số electron lớp ngoài cùng.</p>
+  <div class="g" id="chips"></div>
+</section>
 
-  <section class="slide">
-    <div class="card">
-      <div class="tag">CÂU 1 · GIẢI THÍCH</div>
-      <h2>Vì sao tạo thành ion?</h2>
-      <p>🔹 Khi nguyên tử <b>nhường</b> electron: số electron giảm, số proton không đổi → proton nhiều hơn electron → <b style="color:var(--c)">ion dương (cation)</b>.</p>
-      <p>🔸 Khi nguyên tử <b>nhận</b> electron: số electron tăng, số proton không đổi → electron nhiều hơn proton → <b style="color:var(--m)">ion âm (anion)</b>.</p>
-      <div class="big">Kim loại → nhường e⁻ &nbsp;|&nbsp; Phi kim → nhận e⁻</div>
-      <p class="hint">Mục đích: đạt cấu hình electron bền vững</p>
-    </div>
-  </section>
+<section class="s">
+  <span class="eb">Câu 1 · Giải thích</span>
+  <h2>Vì sao tạo thành <span class="gr">ion?</span></h2>
+  <div class="box" style="--k:#5ef2ff"><p><b>Nhường electron</b>: số electron giảm, số proton không đổi, proton nhiều hơn → <b>ion dương (cation)</b>.</p></div>
+  <div class="box" style="--k:#ff5cf0"><p><b>Nhận electron</b>: số electron tăng, số proton không đổi, electron nhiều hơn → <b>ion âm (anion)</b>.</p></div>
+  <p><b>Kim loại</b> thường nhường e⁻ · <b>Phi kim</b> thường nhận e⁻.</p>
+</section>
 
-  <section class="slide">
-    <div class="card">
-      <div class="tag">CÂU 2</div>
-      <h2>Vì sao Na và Cl₂ tạo thành muối ăn?</h2>
-      <canvas class="stage" id="atoms" width="900" height="360"></canvas>
-      <div style="text-align:center"><button id="go">⚡ Chuyển electron</button></div>
-      <div class="eq" id="eq">Na (Z = 11) &nbsp; + &nbsp; Cl (Z = 17)</div>
-    </div>
-  </section>
+<section class="s">
+  <span class="eb">Câu 2</span>
+  <h2>Vì sao Na và Cl₂ tạo thành <span class="gr">muối ăn?</span></h2>
+  <div class="eq" id="st"></div>
+  <button class="btn" id="go">⚡ Chuyển electron</button>
+</section>
 
-  <section class="slide">
-    <div class="card">
-      <div class="tag">CÂU 2 · CÁC BƯỚC</div>
-      <h2>Na nhường, Cl nhận</h2>
-      <p>Na có 1 electron lớp ngoài cùng → nhường 1 electron:</p>
-      <div class="eq">Na → Na⁺ + e⁻</div>
-      <p>Cl có 7 electron lớp ngoài cùng → nhận 1 electron:</p>
-      <div class="eq">Cl + e⁻ → Cl⁻</div>
-      <p>Na⁺ (dương) và Cl⁻ (âm) hút nhau bằng <b>lực hút tĩnh điện</b> → hợp chất ion NaCl:</p>
-      <div class="big">2Na + Cl₂ → 2NaCl</div>
-    </div>
-  </section>
+<section class="s">
+  <span class="eb">Câu 2 · Các bước</span>
+  <h2>Na <span class="gr">nhường</span>, Cl <span class="gr">nhận</span></h2>
+  <p>Na có 1 electron lớp ngoài, nhường 1 electron:</p><div class="eq">Na → Na⁺ + e⁻</div>
+  <p>Cl có 7 electron lớp ngoài, nhận 1 electron:</p><div class="eq">Cl + e⁻ → Cl⁻</div>
+  <p>Hai ion trái dấu hút nhau bằng <b>lực hút tĩnh điện</b>:</p><div class="eq">2Na + Cl₂ → 2NaCl</div>
+</section>
 
-  <section class="slide">
-    <div class="card">
-      <div class="tag">TINH THỂ NaCl · 3D</div>
-      <h2>Muối ăn nhìn gần là thế này</h2>
-      <canvas class="stage" id="lat" width="900" height="400" style="cursor:grab"></canvas>
-      <p class="hint">Kéo chuột / vuốt để xoay · <span style="color:var(--c)">● Na⁺</span> &nbsp; <span style="color:var(--m)">● Cl⁻</span></p>
-      <p>Na và Cl₂ có tính chất riêng khác nhau, nhưng khi phản ứng thì tạo thành NaCl có tính chất khác hẳn chất ban đầu.</p>
-    </div>
-  </section>
+<section class="s">
+  <span class="eb">Tinh thể NaCl · 3D</span>
+  <h2>Muối ăn nhìn <span class="gr">gần</span> là thế này</h2>
+  <p><span style="color:#5ef2ff">●</span> Na⁺ (nhỏ hơn) &nbsp; <span style="color:#ff5cf0">●</span> Cl⁻ (lớn hơn)</p>
+  <p>Na và Cl₂ có tính chất riêng, nhưng khi phản ứng tạo thành NaCl có tính chất khác hẳn chất ban đầu.</p>
+  <div class="hint">Kéo chuột hoặc vuốt để xoay tinh thể</div>
+</section>
 
-  <section class="slide">
-    <div class="card">
-      <div class="tag">GHI NHỚ</div>
-      <h2>Tóm tắt</h2>
-      <ul style="list-style:none;padding:0">
-        <li>🔹 Kim loại thường nhường electron → tạo <b>ion dương</b>.</li>
-        <li>🔸 Phi kim thường nhận electron → tạo <b>ion âm</b>.</li>
-        <li>⚛️ Số proton không đổi; chỉ có số electron thay đổi.</li>
-        <li>🧲 Lực hút tĩnh điện giữa các ion trái dấu tạo nên <b>liên kết ion</b>.</li>
-      </ul>
-    </div>
-  </section>
-</div>
+<section class="s">
+  <span class="eb">Ghi nhớ</span>
+  <h2>Tóm tắt <span class="gr">nhanh</span></h2>
+  <ul>
+    <li class="box" style="--k:#5ef2ff">Kim loại thường nhường electron → tạo <b>ion dương</b>.</li>
+    <li class="box" style="--k:#ff5cf0">Phi kim thường nhận electron → tạo <b>ion âm</b>.</li>
+    <li class="box" style="--k:#a78bfa">Số proton không đổi; chỉ số electron thay đổi.</li>
+    <li class="box" style="--k:#ffe14d">Lực hút tĩnh điện giữa các ion trái dấu tạo nên <b>liên kết ion</b>.</li>
+  </ul>
+</section>
 
-<div id="nav"><button id="pv">←</button><span id="dots" style="display:flex;gap:10px"></span><button id="nx">→</button></div>
+<div id="nav"><button id="pv">←</button><span id="cnt">01 / 07</span><button id="nx">→</button></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-/* ---------- Slides ---------- */
-const slides=[...document.querySelectorAll('.slide')];let cur=0;
-const dots=document.getElementById('dots');
-slides.forEach((_,i)=>{const d=document.createElement('span');d.className='dot';d.onclick=()=>show(i);dots.appendChild(d)});
+const $=id=>document.getElementById(id);
+/* ===== Cảnh 3D ===== */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,200);cam.position.z=12;
+S.add(new THREE.AmbientLight(0x8899ff,.7));
+const L1=new THREE.PointLight(0x5ef2ff,2,40);L1.position.set(6,6,8);
+const L2=new THREE.PointLight(0xff5cf0,2,40);L2.position.set(-6,-4,6);S.add(L1,L2);
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+size();addEventListener('resize',size);
+
+const gt=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+function ball(r,col,gk){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,24,24),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.55,metalness:.4,roughness:.2}));
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:col,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
+  s.scale.setScalar(r*gk);m.add(s);return m}
+function ring(r,col){return new THREE.Mesh(new THREE.TorusGeometry(r,.02,8,128),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.75}))}
+
+const sp=new Float32Array(1800);for(let i=0;i<1800;i++)sp[i]=(Math.random()-.5)*(i%3==2?40:90);
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(sp,3)),new THREE.PointsMaterial({size:.07,color:0xaaccff,transparent:true,opacity:.8}));
+S.add(stars);
+
+/* 1) Nguyên tử hero */
+const hero=new THREE.Group();hero.add(ball(.9,0xff5cf0,7));
+const hr=[[1.2,.2],[1.2,1.3],[.4,-.9]].map((a,i)=>{const g=new THREE.Group();g.rotation.set(a[0],a[1],i*.6);g.add(ring(3.3,0x5ef2ff));
+  const e=ball(.17,0xffe14d,9);g.add(e);hero.add(g);return{e,sp:1+i*.35,o:i*2}});
+
+/* 2) Na + Cl */
+const pair=new THREE.Group(),na=ball(1,0x7fdcff,6),cl=ball(1.45,0xff9bf5,6);
+na.add(ring(2.1,0x5ef2ff));cl.add(ring(2.6,0xff5cf0));pair.add(na,cl);
+const ce=Array.from({length:7},()=>{const b=ball(.15,0xffe14d,9);pair.add(b);return b}),eT=ball(.17,0xffe14d,9);pair.add(eT);
+let p=0,go=0;
+
+/* 3) Tinh thể NaCl */
+const lat=new THREE.Group(),pts=[],gap=1.15;
+for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++){
+  const c=(i+j+k)%2,b=ball(c?.5:.32,c?0xff5cf0:0x5ef2ff,4);
+  b.position.set((i-1.5)*gap,(j-1.5)*gap,(k-1.5)*gap);lat.add(b);pts.push(b.position)}
+const lp=[];for(let a=0;a<64;a++)for(let b=a+1;b<64;b++)if(pts[a].distanceTo(pts[b])<gap*1.01)lp.push(pts[a],pts[b]);
+lat.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.25})));
+
+const G=[hero,pair,lat],map=[0,0,0,1,1,2,2];let cur=0,mx=0,my=0,dr=0,lx=0,ly=0,lm='';
+G.forEach(g=>{g.scale.setScalar(.001);S.add(g)});
+cv.onpointerdown=e=>{dr=1;lx=e.clientX;ly=e.clientY};
+addEventListener('pointerup',()=>dr=0);
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;
+  if(dr){lat.rotation.y+=(e.clientX-lx)*.01;lat.rotation.x+=(e.clientY-ly)*.01;lx=e.clientX;ly=e.clientY}});
+
+const clk=new THREE.Clock(),M=THREE.MathUtils;
+(function tick(){
+  requestAnimationFrame(tick);const t=clk.getElapsedTime();
+  const wide=innerWidth>800,gx=wide?3.6:0,gy=wide?0:2.5,base=wide?1:.62;
+  G.forEach((g,i)=>{const on=map[cur]==i,k=base*(i==1?(wide?.9:.65):1)*(cur==1&&wide?.55:1);
+    g.scale.setScalar(M.lerp(g.scale.x,on?k:.001,.08));g.visible=g.scale.x>.01;
+    g.position.x+=(gx-g.position.x)*.08;g.position.y+=(gy-g.position.y)*.08});
+  stars.rotation.y=t*.01;
+  cam.position.x+=(mx*1.6-cam.position.x)*.04;cam.position.y+=(-my*1.1-cam.position.y)*.04;cam.lookAt(0,0,0);
+
+  hero.rotation.y=t*.2;
+  hr.forEach(h=>{const a=t*h.sp+h.o;h.e.position.set(3.3*Math.cos(a),3.3*Math.sin(a),0)});
+
+  p=Math.max(0,Math.min(1,p+(go?.007:-.007)));
+  const e=p*p*(3-2*p),s2=Math.max(0,(p-.8)/.2),X=3.1-1.2*s2;
+  na.position.x=-X;cl.position.x=X;
+  na.scale.setScalar(1-.2*e);cl.scale.setScalar(1+.12*e);
+  na.material.emissiveIntensity=.55+.7*e;cl.material.emissiveIntensity=.55+.7*e;
+  const sN=na.scale.x,sC=cl.scale.x,aN=t*1.6,aC=-t*1.1;
+  ce.forEach((b,i)=>{const q=aC+(i+1)*Math.PI/4;b.position.set(cl.position.x+2.6*sC*Math.cos(q),2.6*sC*Math.sin(q),0)});
+  const x0=na.position.x+2.1*sN*Math.cos(aN),y0=2.1*sN*Math.sin(aN),x1=cl.position.x+2.6*sC*Math.cos(aC),y1=2.6*sC*Math.sin(aC);
+  eT.position.set(x0+(x1-x0)*e,y0+(y1-y0)*e+Math.sin(e*Math.PI)*1.8,0);
+  pair.rotation.y=Math.sin(t*.5)*.25;
+  const msg=p>=1?'Na → Na⁺ + e⁻<br>Cl + e⁻ → Cl⁻<br>Na⁺ + Cl⁻ → NaCl':p>0?'Electron đang nhảy từ Na sang Cl…':'Na (Z = 11): 1 e lớp ngoài<br>Cl (Z = 17): 7 e lớp ngoài';
+  if(msg!==lm){lm=msg;$('st').innerHTML=msg}
+
+  if(!dr)lat.rotation.y+=.004;
+  R.render(S,cam)})();
+
+/* ===== Slide ===== */
+const sl=[...document.querySelectorAll('.s')];
 function show(i){
-  cur=Math.max(0,Math.min(slides.length-1,i));
-  slides.forEach((s,k)=>{s.classList.toggle('active',k===cur);s.classList.toggle('prev',k<cur)});
-  [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===cur));
-  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
-  document.getElementById('num').textContent=String(cur+1).padStart(2,'0');if(typeof started!=='undefined'&&started)burst(innerWidth/2,innerHeight/2,50);
-}
-document.getElementById('pv').onclick=()=>show(cur-1);
-document.getElementById('nx').onclick=()=>show(cur+1);
+  cur=Math.max(0,Math.min(sl.length-1,i));
+  sl.forEach((s,k)=>s.classList.toggle('on',k==cur));
+  $('cnt').textContent=String(cur+1).padStart(2,'0')+' / '+String(sl.length).padStart(2,'0');
+  $('bar').style.width=((cur+1)/sl.length*100)+'%';
+  if(cur==3){go=0;$('go').textContent='⚡ Chuyển electron'}
+  if(cur==4)go=1}
+$('pv').onclick=()=>show(cur-1);$('nx').onclick=()=>show(cur+1);
+$('go').onclick=()=>{go=go?0:1;$('go').textContent=go?'↺ Làm lại':'⚡ Chuyển electron'};
 addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key))show(cur+1);if(['ArrowLeft','PageUp'].includes(e.key))show(cur-1)});
 let sx=null;addEventListener('touchstart',e=>{if(e.target.tagName!=='CANVAS')sx=e.touches[0].clientX});
 addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)show(cur+(d<0?1:-1));sx=null});
-show(0);
-/* card 3D tilt */
-addEventListener('mousemove',e=>{const c=document.querySelector('.slide.active .card');if(!c)return;
-  const x=e.clientX/innerWidth-.5,y=e.clientY/innerHeight-.5;c.style.transform=`rotateY(${x*8}deg) rotateX(${-y*8}deg)`});
 
-/* ---------- Chips (bảng câu 1) ---------- */
 const data=[["F",7,"Nhận 1e","F⁻"],["O",6,"Nhận 2e","O²⁻"],["N",5,"Nhận 3e","N³⁻"],["S",6,"Nhận 2e","S²⁻"],["Cl",7,"Nhận 1e","Cl⁻"],
 ["Na",1,"Nhường 1e","Na⁺"],["Mg",2,"Nhường 2e","Mg²⁺"],["K",1,"Nhường 1e","K⁺"],["Ca",2,"Nhường 2e","Ca²⁺"],["Al",3,"Nhường 3e","Al³⁺"]];
-document.getElementById('chips').innerHTML=data.map((d,i)=>`<div class="chip ${i<5?'pk':'kl'}"><b>${d[0]}</b>${d[1]} e lớp ngoài<br>${d[2]}<br><b style="font-size:1.2em">${d[3]}</b></div>`).join('');
-
-/* ---------- Nền sao 3D ---------- */
-const bg=document.getElementById('bg'),bx=bg.getContext('2d');let W,H;
-function rs(){W=bg.width=innerWidth;H=bg.height=innerHeight}rs();addEventListener('resize',rs);
-const stars=Array.from({length:260},()=>({x:(Math.random()-.5)*2000,y:(Math.random()-.5)*2000,z:Math.random()*1000,h:Math.random()>.5?190:300}));
-const bursts=[];
-function burst(x,y,n){n=n||70;for(let i=0;i<n;i++){const q=Math.random()*6.283,v=2+Math.random()*7;bursts.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v,l:1,h:Math.random()>.5?185:305})}}
-(function loop(){
-  bx.clearRect(0,0,W,H);
-  for(const s of stars){s.z-=5;if(s.z<1){s.z=1000;s.x=(Math.random()-.5)*2000;s.y=(Math.random()-.5)*2000}
-    const k=400/s.z,k0=400/(s.z+14),x=W/2+s.x*k,y=H/2+s.y*k;
-    bx.strokeStyle=`hsla(${s.h},100%,70%,${1-s.z/1000})`;bx.lineWidth=k*1.2;bx.beginPath();bx.moveTo(W/2+s.x*k0,H/2+s.y*k0);bx.lineTo(x,y);bx.stroke()}
-  for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.x+=b.vx;b.y+=b.vy;b.vx*=.96;b.vy*=.96;b.l-=.018;if(b.l<=0){bursts.splice(i,1);continue}
-    bx.fillStyle=`hsla(${b.h},100%,65%,${b.l})`;bx.shadowColor=`hsl(${b.h},100%,60%)`;bx.shadowBlur=12;bx.beginPath();bx.arc(b.x,b.y,2.5*b.l+.5,0,7);bx.fill()}
-  bx.shadowBlur=0;
-  requestAnimationFrame(loop)})();
-var started=true;
-
-/* ---------- Nguyên tử Na + Cl ---------- */
-const ac=document.getElementById('atoms'),a=ac.getContext('2d'),eq=document.getElementById('eq');
-let p=0,run=false,t=0;
-const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-function atom(x,y,lab,z,col,n,ang,ion){
-  a.strokeStyle=col;a.shadowColor=col;a.shadowBlur=14;
-  [52,96].forEach(r=>{a.globalAlpha=.5;a.beginPath();a.arc(x,y,r,0,7);a.stroke()});a.globalAlpha=1;
-  a.fillStyle=col;a.beginPath();a.arc(x,y,30,0,7);a.fill();
-  a.shadowBlur=0;a.fillStyle='#000';a.font='bold 22px Segoe UI';a.textAlign='center';a.fillText(z+'+',x,y+6);
-  a.fillStyle='#fff';a.font='bold 30px Segoe UI';a.fillText(lab,x,y-112);
-  a.fillStyle='#fff';
-  for(let i=0;i<2;i++){const q=ang*1.6+i*Math.PI;dot(x+52*Math.cos(q),y+52*Math.sin(q))}
-  for(let i=0;i<n;i++){const q=-ang+i*Math.PI*2/n;dot(x+96*Math.cos(q),y+96*Math.sin(q))}
-}
-function dot(x,y){a.shadowColor='#ffe600';a.shadowBlur=10;a.fillStyle='#ffe600';a.beginPath();a.arc(x,y,5,0,7);a.fill();a.shadowBlur=0}
-function drawAtoms(){
-  t+=.02;if(run&&p<1)p=Math.min(1,p+.006);
-  const e=ease(p),shift=p>=1?60:0,s2=ease(Math.max(0,(p-.85)/.15))*70;
-  a.clearRect(0,0,900,360);
-  const xN=230+s2,xC=670-s2,y=190,done=p>=1;
-  atom(xN,y,done?'Na⁺':'Na',11,done?'#00e5ff':'#7fdcff',done?0:(p>0?0:1),t,done);
-  atom(xC,y,done?'Cl⁻':'Cl',17,done?'#ff3df2':'#ff9bf5',done?8:7,t,done);
-  if(p>0&&p<1){const x0=xN+96,x1=xC-96,x=x0+(x1-x0)*e,yy=y-Math.sin(e*Math.PI)*70;
-    a.fillStyle='#ffe600';a.shadowColor='#ffe600';a.shadowBlur=18;a.beginPath();a.arc(x,yy,7,0,7);a.fill();a.shadowBlur=0}
-  if(done){a.strokeStyle='rgba(255,230,0,'+(.5+.5*Math.sin(t*4))+')';a.setLineDash([8,8]);a.beginPath();a.moveTo(xN+96,y);a.lineTo(xC-96,y);a.stroke();a.setLineDash([]);
-    a.fillStyle='#ffe600';a.font='22px Segoe UI';a.fillText('lực hút tĩnh điện',450,y-14)}
-  eq.textContent=done?'Na → Na⁺ + e⁻ · Cl + e⁻ → Cl⁻ · Na⁺ + Cl⁻ → NaCl':(p>0?'Electron đang chuyển từ Na sang Cl...':'Na (Z = 11)   +   Cl (Z = 17)');
-  requestAnimationFrame(drawAtoms)}
-drawAtoms();
-document.getElementById('go').onclick=function(){if(p>=1){p=0;run=false;this.textContent='⚡ Chuyển electron'}else{run=true;this.textContent='↺ Làm lại'}};
-document.getElementById('go').addEventListener('click',function(){if(p>=1)return;});
-setInterval(()=>{const b=document.getElementById('go');if(p>=1)b.textContent='↺ Làm lại'},300);
-
-/* ---------- Tinh thể NaCl 3D ---------- */
-const lc=document.getElementById('lat'),l=lc.getContext('2d');
-let ry=.6,rx=.5,drag=false,lx=0,ly=0;
-const pts=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)pts.push([i-1.5,j-1.5,k-1.5,(i+j+k)%2]);
-lc.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;lc.style.cursor='grabbing'});
-addEventListener('pointerup',()=>{drag=false;lc.style.cursor='grab'});
-addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-lx)*.01;rx+=(e.clientY-ly)*.01;lx=e.clientX;ly=e.clientY});
-function proj(p){let[x,y,z]=p;const c=Math.cos(ry),s=Math.sin(ry);[x,z]=[x*c+z*s,-x*s+z*c];
-  const c2=Math.cos(rx),s2=Math.sin(rx);[y,z]=[y*c2-z*s2,y*s2+z*c2];const k=520/(520+z*60);return[450+x*85*k,200+y*85*k,z,k]}
-function drawLat(){
-  if(!drag)ry+=.006;
-  l.clearRect(0,0,900,400);
-  const P=pts.map(q=>({q,p:proj(q)}));
-  l.strokeStyle='rgba(255,255,255,.18)';l.lineWidth=1;
-  P.forEach((A,ai)=>P.forEach((B,bi)=>{if(bi<=ai)return;const d=Math.abs(A.q[0]-B.q[0])+Math.abs(A.q[1]-B.q[1])+Math.abs(A.q[2]-B.q[2]);
-    if(d===1){l.beginPath();l.moveTo(A.p[0],A.p[1]);l.lineTo(B.p[0],B.p[1]);l.stroke()}}));
-  P.sort((u,v)=>v.p[2]-u.p[2]).forEach(({q,p})=>{const cl=q[3],col=cl?'#ff3df2':'#00e5ff',r=(cl?15:9)*p[3];
-    l.shadowColor=col;l.shadowBlur=16;l.fillStyle=col;l.globalAlpha=.55+.45*p[3]/1.2;l.beginPath();l.arc(p[0],p[1],r,0,7);l.fill()});
-  l.globalAlpha=1;l.shadowBlur=0;requestAnimationFrame(drawLat)}
-drawLat();
-
-const gl=document.getElementById('glow');
-addEventListener('mousemove',e=>{gl.style.transform=`translate(${e.clientX-250}px,${e.clientY-250}px)`;const c=document.querySelector('.slide.active .card');if(c){const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}});
-document.querySelectorAll('.card').forEach(c=>[...c.children].forEach((e,i)=>e.style.transitionDelay=(.25+i*.1)+'s'));
-let fired=false;setInterval(()=>{if(p>=1&&!fired){fired=true;burst(innerWidth/2,innerHeight/2,130)}if(p===0)fired=false},200);
+$('chips').innerHTML=data.map((d,i)=>`<div class="chip" style="--k:${i<5?'#ff5cf0':'#5ef2ff'}"><b>${d[0]}</b>${d[1]} e lớp ngoài<br>${d[2]}<br><b style="font-size:1.3em">${d[3]}</b></div>`).join('');
+show(0);
 </script>
 </body>
 </html>
