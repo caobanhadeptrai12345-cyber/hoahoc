@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hóa 10 – Sự hình thành liên kết ion</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--c:#5ef2ff;--v:#a78bfa;--p:#ff5cf0;--g:#34d399}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;color:#eef3ff;font-family:"Be Vietnam Pro",system-ui,sans-serif;
+background:radial-gradient(900px 500px at 85% 15%,rgba(94,242,255,.15),transparent),radial-gradient(800px 500px at 5% 95%,rgba(167,139,250,.18),transparent),#04050c;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;cursor:grab}
+#c:active{cursor:grabbing}
+#bar{position:fixed;top:0;left:0;height:5px;z-index:30;background:linear-gradient(90deg,var(--c),var(--v),var(--p));box-shadow:0 0 16px var(--c);transition:width .5s ease}
+
+/* Cánh hoa rơi (từ trang tiếng Anh) */
+.petals{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.ion{position:absolute;top:-40px;font-family:ui-monospace,Consolas,monospace;font-weight:700;white-space:nowrap;animation:fall linear infinite,flick 2.4s ease-in-out infinite}
+@keyframes fall{from{top:-40px}to{top:110vh}}
+@keyframes flick{0%,100%{opacity:.15}50%{opacity:.7}}
+
+/* Vệt sáng quét qua khi rê chuột */
+.gl{position:relative;overflow:hidden}
+.gl::after{content:"";position:absolute;top:0;left:0;width:60%;height:100%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.22) 50%,transparent);transform:translateX(-120%);pointer-events:none}
+.gl:hover::after{animation:shine .9s ease}
+@keyframes shine{to{transform:translateX(220%)}}
+
+.s{position:fixed;z-index:2;left:5vw;top:50%;width:min(600px,90vw);max-height:84vh;overflow:auto;padding:clamp(22px,3.2vw,44px);border-radius:28px;
+background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);
+backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);
+box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18);
+opacity:0;pointer-events:none;filter:blur(14px);transform:translateY(calc(-50% + 40px)) scale(.97);transition:opacity .75s cubic-bezier(.2,.8,.2,1),filter .75s cubic-bezier(.2,.8,.2,1),transform .45s cubic-bezier(.2,.8,.2,1)}
+.s.on{opacity:1;pointer-events:auto;filter:none;transform:translateY(-50%) scale(1)}
+.s.wide{width:min(1150px,90vw)}
+.s::-webkit-scrollbar{width:5px}
+.s::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22);border-radius:99px}
+
+.eb{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--c);border:1px solid rgba(94,242,255,.4);padding:.35em .9em;border-radius:99px;background:rgba(94,242,255,.08);margin-bottom:1.1rem}
+h1{font-size:clamp(2.6rem,6vw,5rem);line-height:1.02;font-weight:800;letter-spacing:-.04em}
+h2{font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.1;font-weight:700;letter-spacing:-.03em;margin-bottom:1rem}
+.gr{background:linear-gradient(90deg,var(--c),var(--v),var(--p));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shn 5s linear infinite}
+@keyframes shn{to{background-position:200% center}}
+p,li{font-size:clamp(1.05rem,1.75vw,1.42rem);line-height:1.6;color:#c9d4f2;margin:.55rem 0}
+ul{list-style:none;padding:0}b{color:#fff}
+.hint{font-size:.92rem;opacity:.6;margin-top:1.3rem}
+.box{margin:.85rem 0;padding:.9rem 1.2rem;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-left:4px solid var(--k,var(--c));transition:transform .25s,box-shadow .25s}
+.box:hover{transform:translateX(4px);box-shadow:0 8px 28px -10px var(--k,var(--c))}
+.eq{font-family:ui-monospace,Consolas,monospace;font-size:clamp(1.15rem,2.1vw,1.7rem);color:#fff;text-align:center;margin:.65rem 0;padding:.75rem;border-radius:16px;background:linear-gradient(90deg,rgba(94,242,255,.12),rgba(255,92,240,.12));border:1px solid rgba(255,255,255,.15)}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:.9rem;margin-top:1.1rem}
+.chip{padding:1rem .6rem;border-radius:18px;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:clamp(.9rem,1.3vw,1.1rem);color:#c9d4f2;transition:.3s;cursor:pointer}
+.chip:hover,.chip.sel{transform:translateY(-6px);box-shadow:0 12px 40px -8px var(--k);border-color:var(--k);background:rgba(255,255,255,.1)}
+.chip b{display:block;font-size:clamp(1.8rem,3.2vw,2.8rem);color:var(--k)}
+.btn{font:inherit;font-weight:700;cursor:pointer;color:#04050c;background:linear-gradient(90deg,var(--c),var(--v));border:0;padding:.8rem 1.7rem;border-radius:99px;font-size:1.05rem;box-shadow:0 0 30px rgba(94,242,255,.45);transition:.2s;margin-top:.7rem}
+.btn:hover{transform:scale(1.06);box-shadow:0 0 40px rgba(94,242,255,.65)}
+.btn-ghost{font:inherit;font-weight:600;cursor:pointer;color:#eef3ff;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);padding:.55rem 1.2rem;border-radius:99px;font-size:.92rem;transition:.2s}
+.btn-ghost:hover{border-color:var(--c);color:var(--c)}
+
+/* Quiz kiểu trang tiếng Anh: mỗi lần 1 câu, kết quả bằng hình */
+.qz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:.4rem}
+.qz2{display:grid;grid-template-columns:1.15fr 1fr;gap:1.4rem;align-items:stretch}
+.q-card{border-radius:22px;padding:1.3rem 1.5rem;display:flex;flex-direction:column;justify-content:center;gap:.9rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.q-meta{display:flex;align-items:center;gap:12px}
+.q-label{font-size:.95rem;font-weight:800;color:var(--p);white-space:nowrap}
+.q-prog{flex:1;height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.q-prog div{height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--v));transition:width .4s ease}
+.q-text{font-size:clamp(1.1rem,1.8vw,1.45rem);font-weight:700;color:#fff;line-height:1.35}
+.opts{display:grid;gap:9px}
+.opts button{font:inherit;font-size:1.02rem;text-align:left;line-height:1.35;padding:.7rem 1rem;border-radius:14px;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#d7e0f5;cursor:pointer;transition:.2s}
+.opts button:hover:not(:disabled){border-color:var(--c);background:rgba(94,242,255,.1);transform:translateX(4px)}
+.opts button.correct{background:rgba(52,211,153,.22);border-color:var(--g);color:#a7f3d0;font-weight:700}
+.opts button.wrong{background:rgba(255,92,240,.2);border-color:var(--p);color:#fbcfe8}
+.opts button:disabled{cursor:default}
+.result{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:.7rem;min-height:0}
+.qph{border:3px dashed rgba(255,255,255,.25);border-radius:22px;display:grid;place-items:center;text-align:center;padding:1.5rem;color:#c9d4f2;font-weight:700;background:rgba(255,255,255,.04);min-height:180px}
+#rimg{width:100%;max-height:36vh;object-fit:contain;border-radius:18px;background:#0b0e1c;box-shadow:0 12px 28px rgba(0,0,0,.4);transition:transform .12s ease-out;will-change:transform;cursor:pointer}
+.fb{font-weight:700;padding:.8rem 1.1rem;border-radius:16px;line-height:1.45;font-size:1.05rem}
+.fb.ok{background:rgba(52,211,153,.18);color:#a7f3d0}
+.fb.bad{background:rgba(255,92,240,.16);color:#fbcfe8}
+.act{display:flex;gap:10px;justify-content:flex-end}
+.fin{grid-column:1/-1;border-radius:24px;padding:2rem;display:grid;place-items:center;text-align:center;gap:.6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.fin .big{font-size:5rem;font-weight:800;line-height:1;background:linear-gradient(90deg,var(--c),var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.confetti{position:fixed;width:10px;height:14px;border-radius:2px;pointer-events:none;z-index:40;animation:burst 1.2s ease-out forwards}
+@keyframes burst{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+
+#nav{position:fixed;bottom:2.5vh;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:14px;padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px)}
+#nav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:1.1rem;cursor:pointer;transition:.2s}
+#nav button:hover:not(:disabled){background:var(--c);color:#000}
+#nav button:disabled{opacity:.3;cursor:default}
+#cnt{font-weight:600;letter-spacing:.1em;min-width:70px;text-align:center}
+body.on-quiz #nav{display:none}
+@media(max-width:800px){.s{top:auto;bottom:80px;left:4vw;width:92vw!important;max-height:54vh;transform:translateY(40px)}.s.on{transform:none}.g{grid-template-columns:repeat(2,1fr)}.qz2{grid-template-columns:1fr}body.on-quiz .s{bottom:16px;max-height:88vh}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="bar"></div><div class="petals" id="petals"></div>
+
+<section class="s on">
+  <span class="eb">Hóa học 10</span>
+  <h1>Sự hình thành<br><span class="gr">liên kết ion</span></h1>
+  <p>Electron nhảy từ nguyên tử này sang nguyên tử khác. Hai ion trái dấu hút nhau và tạo thành hợp chất.</p>
+  <div class="hint">Dùng phím ← → hoặc vuốt để chuyển slide</div>
+</section>
+
+<section class="s wide">
+  <span class="eb">Câu 1</span>
+  <h2>Xu hướng <span class="gr">cho, nhận electron</span></h2>
+  <p>Nguyên tử nhường hoặc nhận electron để đạt cấu hình electron bền vững, dựa vào số electron lớp ngoài cùng.</p>
+  <div class="g" id="chips"></div>
+</section>
+
+<section class="s">
+  <span class="eb">Câu 1 · Giải thích</span>
+  <h2>Vì sao tạo thành <span class="gr">ion?</span></h2>
+  <div class="box" style="--k:#5ef2ff"><p><b>Nhường electron</b>: số electron giảm, số proton không đổi, proton nhiều hơn → <b>ion dương (cation)</b>.</p></div>
+  <div class="box" style="--k:#ff5cf0"><p><b>Nhận electron</b>: số electron tăng, số proton không đổi, electron nhiều hơn → <b>ion âm (anion)</b>.</p></div>
+  <p><b>Kim loại</b> thường nhường e⁻ · <b>Phi kim</b> thường nhận e⁻.</p>
+</section>
+
+<section class="s">
+  <span class="eb">Câu 2</span>
+  <h2>Vì sao Na và Cl₂ tạo thành <span class="gr">muối ăn?</span></h2>
+  <div class="eq" id="st"></div>
+  <button class="btn" id="go" type="button">⚡ Chuyển electron</button>
+</section>
+
+<section class="s">
+  <span class="eb">Câu 2 · Các bước</span>
+  <h2>Na <span class="gr">nhường</span>, Cl <span class="gr">nhận</span></h2>
+  <p>Na có 1 electron lớp ngoài, nhường 1 electron:</p><div class="eq">Na → Na⁺ + e⁻</div>
+  <p>Cl có 7 electron lớp ngoài, nhận 1 electron:</p><div class="eq">Cl + e⁻ → Cl⁻</div>
+  <p>Hai ion trái dấu hút nhau bằng <b>lực hút tĩnh điện</b>:</p><div class="eq">2Na + Cl₂ → 2NaCl</div>
+</section>
+
+<section class="s">
+  <span class="eb">Tinh thể NaCl · 3D</span>
+  <h2>Muối ăn nhìn <span class="gr">gần</span> là thế này</h2>
+  <p><span style="color:#5ef2ff">●</span> Na⁺ (nhỏ hơn) &nbsp; <span style="color:#ff5cf0">●</span> Cl⁻ (lớn hơn)</p>
+  <p>Na và Cl₂ có tính chất riêng, nhưng khi phản ứng tạo thành NaCl có tính chất khác hẳn chất ban đầu.</p>
+  <div class="hint">Kéo chuột hoặc vuốt để xoay tinh thể</div>
+</section>
+
+<section class="s">
+  <span class="eb">Ghi nhớ</span>
+  <h2>Tóm tắt <span class="gr">nhanh</span></h2>
+  <ul>
+    <li class="box" style="--k:#5ef2ff">Kim loại thường nhường electron → tạo <b>ion dương</b>.</li>
+    <li class="box" style="--k:#ff5cf0">Phi kim thường nhận electron → tạo <b>ion âm</b>.</li>
+    <li class="box" style="--k:#a78bfa">Số proton không đổi; chỉ số electron thay đổi.</li>
+    <li class="box" style="--k:#ffe14d">Lực hút tĩnh điện giữa các ion trái dấu tạo nên <b>liên kết ion</b>.</li>
+  </ul>
+</section>
+
+<!-- Slide 8: Quiz -->
+<section class="s wide">
+  <div class="qz-top">
+    <span class="eb" style="margin-bottom:0">Kiểm tra nhanh · 5 câu</span>
+    <button class="btn-ghost" id="backS" type="button">← Slide trước</button>
+  </div>
+  <h2>Câu hỏi <span class="gr">trắc nghiệm</span></h2>
+  <div class="qz2">
+    <div class="q-card" id="qcard">
+      <div class="q-meta"><span class="q-label" id="qlabel"></span><div class="q-prog"><div id="qbar"></div></div></div>
+      <div class="q-text" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+    </div>
+    <div class="result" id="rarea">
+      <div class="qph" id="qph">Chọn một đáp án để xem kết quả</div>
+      <img id="rimg" alt="" hidden>
+      <div class="fb" id="fb" hidden></div>
+      <div class="act" id="act" hidden>
+        <button class="btn-ghost" id="retry" type="button">Quay lại</button>
+        <button class="btn" id="nextQ" type="button" style="margin-top:0">Câu tiếp theo →</button>
+      </div>
+    </div>
+    <div class="fin" id="fin" hidden>
+      <h2 style="margin:0">Hết bài rồi!</h2>
+      <div class="big" id="big"></div>
+      <p id="fmsg"></p>
+      <button class="btn" id="restart" type="button">Làm lại từ đầu</button>
+    </div>
+  </div>
+</section>
+
+<div id="nav"><button id="pv" type="button">←</button><span id="cnt">01 / 08</span><button id="nx" type="button">→</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+
+/* ===== Cảnh 3D ===== */
+const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,200);cam.position.z=12;
+S.add(new THREE.AmbientLight(0x8899ff,.75));
+const L1=new THREE.PointLight(0x5ef2ff,2.2,45);L1.position.set(6,6,8);
+const L2=new THREE.PointLight(0xff5cf0,2.2,45);L2.position.set(-6,-4,6);
+const L3=new THREE.PointLight(0xffffff,1.1,40);L3.position.set(0,8,-6);
+S.add(L1,L2,L3);
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+size();addEventListener('resize',size);
+
+const gt=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);
+g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.3,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+
+function ball(r,col,gk){
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,32,32),new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:.55,metalness:.38,roughness:.18}));
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:col,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));
+  s.scale.setScalar(r*gk);m.add(s);return m}
+function ring(r,col){return new THREE.Mesh(new THREE.TorusGeometry(r,.02,10,128),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.72}))}
+
+const sp=new Float32Array(2100);for(let i=0;i<2100;i++)sp[i]=(Math.random()-.5)*(i%3===2?40:90);
+const stars=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(sp,3)),new THREE.PointsMaterial({size:.07,color:0xaaccff,transparent:true,opacity:.8}));
+S.add(stars);
+
+const sparks=[];
+function spawnBurst(pos,colHex,count=18){
+  for(let i=0;i<count;i++){
+    const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:colHex,blending:THREE.AdditiveBlending,transparent:true,opacity:1,depthWrite:false}));
+    s.position.copy(pos);s.scale.setScalar(.25+Math.random()*.3);
+    const dir=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(.04+Math.random()*.08);
+    S.add(s);sparks.push({s,dir,life:1});
+  }
+}
+
+const hero=new THREE.Group(),heroCore=ball(.9,0xff5cf0,7);hero.add(heroCore);
+const heroInner=new THREE.Group();heroInner.rotation.set(1.15,.25,0);heroInner.add(ring(2.15,0xa78bfa));hero.add(heroInner);
+const hr=[[1.2,.2],[1.2,1.3],[.4,-.9]].map((a,i)=>{const g=new THREE.Group();g.rotation.set(a[0],a[1],i*.6);g.add(ring(3.3,0x5ef2ff));
+  const e=ball(.17,0xffe14d,9);g.add(e);hero.add(g);return{g,e,sp:1+i*.35,o:i*2}});
+const customRing=new THREE.Group();customRing.rotation.set(.5,-.4,0);customRing.add(ring(3.3,0x5ef2ff));
+const customE=[];hero.add(customRing);customRing.visible=false;
+
+function setHeroAtom(valence,colHex){
+  if(valence===null){
+    hr.forEach(h=>h.g.visible=true);customRing.visible=false;
+    heroCore.material.color.setHex(0xff5cf0);heroCore.material.emissive.setHex(0xff5cf0);
+    heroCore.children[0].material.color.setHex(0xff5cf0);return;
+  }
+  hr.forEach(h=>h.g.visible=false);customRing.visible=true;
+  customRing.children[0].material.color.setHex(colHex);
+  heroCore.material.color.setHex(colHex);heroCore.material.emissive.setHex(colHex);
+  heroCore.children[0].material.color.setHex(colHex);
+  customE.forEach(b=>customRing.remove(b));customE.length=0;
+  for(let i=0;i<valence;i++){
+    const e=ball(.18,0xffe14d,9);const a=(2*Math.PI*i)/valence;
+    e.position.set(3.3*Math.cos(a),3.3*Math.sin(a),0);
+    customRing.add(e);customE.push(e);
+  }
+}
+
+const pair=new THREE.Group(),na=ball(1,0x7fdcff,6.5),cl=ball(1.45,0xff9bf5,6.5);
+na.add(ring(2.1,0x5ef2ff));cl.add(ring(2.6,0xff5cf0));pair.add(na,cl);
+const ce=Array.from({length:7},()=>{const b=ball(.15,0xffe14d,9);pair.add(b);return b}),eT=ball(.18,0xffe14d,10);pair.add(eT);
+const trail=Array.from({length:10},(_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0xffe14d,blending:THREE.AdditiveBlending,transparent:true,opacity:0,depthWrite:false}));s.scale.setScalar(.38-i*.03);pair.add(s);return s});
+const bondGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:gt,color:0x5ef2ff,blending:THREE.AdditiveBlending,transparent:true,opacity:0,depthWrite:false}));
+bondGlow.scale.set(2.6,1.3,1);pair.add(bondGlow);
+let p=0,go=0,landedBurst=false;
+
+const lat=new THREE.Group(),pts=[],gap=1.15;
+for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++){
+  const c=(i+j+k)%2,b=ball(c?.5:.32,c?0xff5cf0:0x5ef2ff,4);
+  b.position.set((i-1.5)*gap,(j-1.5)*gap,(k-1.5)*gap);lat.add(b);pts.push(b.position)}
+const lp=[];for(let a=0;a<64;a++)for(let b=a+1;b<64;b++)if(pts[a].distanceTo(pts[b])<gap*1.01)lp.push(pts[a],pts[b]);
+lat.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(lp),new THREE.LineBasicMaterial({color:0x9fb4ff,transparent:true,opacity:.26})));
+
+const G=[hero,pair,lat],map=[0,0,0,1,1,2,0,2];let cur=0,mx=0,my=0,dr=0,lx=0,ly=0,vx=0,vy=0,lm='';
+G.forEach(g=>{g.scale.setScalar(.001);S.add(g)});
+cv.addEventListener('pointerdown',e=>{dr=1;lx=e.clientX;ly=e.clientY;vx=0;vy=0});
+addEventListener('pointerup',()=>dr=0);
+addEventListener('pointermove',e=>{
+  mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;
+  if(dr){vx=(e.clientX-lx)*.01;vy=(e.clientY-ly)*.01;const t=G[map[cur]];t.rotation.y+=vx;t.rotation.x+=vy;lx=e.clientX;ly=e.clientY}
+});
+
+const clk=new THREE.Clock(),M=THREE.MathUtils;
+(function tick(){
+  requestAnimationFrame(tick);const t=clk.getElapsedTime();
+  const wide=innerWidth>800,gx=wide?3.6:0,gy=wide?0:2.5,base=wide?1:.62;
+  G.forEach((g,i)=>{const on=map[cur]===i,k=base*(i===1?(wide?.9:.65):1)*((cur===1||cur===7)&&wide?.55:1);
+    g.scale.setScalar(M.lerp(g.scale.x,on?k:.001,.08));g.visible=g.scale.x>.01;
+    g.position.x+=(gx-g.position.x)*.08;g.position.y+=(gy-g.position.y)*.08});
+  stars.rotation.y=t*.01;
+  cam.position.x+=(mx*1.6-cam.position.x)*.04;cam.position.y+=(-my*1.1-cam.position.y)*.04;cam.lookAt(0,0,0);
+  if(!dr){vx*=.92;vy*=.92;const g=G[map[cur]];g.rotation.y+=vx;g.rotation.x+=vy}
+
+  hero.rotation.y=t*.2;customRing.rotation.z=t*.65;
+  hr.forEach(h=>{const a=t*h.sp+h.o;h.e.position.set(3.3*Math.cos(a),3.3*Math.sin(a),0)});
+
+  p=Math.max(0,Math.min(1,p+(go?.007:-.007)));
+  if(p<.9)landedBurst=false;
+  const e=p*p*(3-2*p),s2=Math.max(0,(p-.8)/.2),X=3.1-1.2*s2;
+  na.position.x=-X;cl.position.x=X;
+  na.scale.setScalar(1-.2*e);cl.scale.setScalar(1+.12*e);
+  na.material.emissiveIntensity=.55+.7*e;cl.material.emissiveIntensity=.55+.7*e;
+  bondGlow.material.opacity=s2*(.35+.2*Math.sin(t*6));
+  const sN=na.scale.x,sC=cl.scale.x,aN=t*1.6,aC=-t*1.1;
+  ce.forEach((b,i)=>{const q=aC+(i+1)*Math.PI/4;b.position.set(cl.position.x+2.6*sC*Math.cos(q),2.6*sC*Math.sin(q),0)});
+  const x0=na.position.x+2.1*sN*Math.cos(aN),y0=2.1*sN*Math.sin(aN),x1=cl.position.x+2.6*sC*Math.cos(aC),y1=2.6*sC*Math.sin(aC);
+  eT.position.set(x0+(x1-x0)*e,y0+(y1-y0)*e+Math.sin(e*Math.PI)*1.8,0);
+
+  const moving=p>0.02&&p<0.98;
+  for(let i=trail.length-1;i>0;i--)trail[i].position.copy(trail[i-1].position);
+  trail[0].position.copy(eT.position);
+  trail.forEach((tr,i)=>{tr.material.opacity=moving?(1-i/trail.length)*.55:0});
+
+  if(p>=1&&!landedBurst&&cur===3){landedBurst=true;const wp=new THREE.Vector3();eT.getWorldPosition(wp);spawnBurst(wp,0x5ef2ff,20)}
+
+  if(!dr)pair.rotation.y=Math.sin(t*.5)*.25;
+  const msg=p>=1?'Na → Na⁺ + e⁻<br>Cl + e⁻ → Cl⁻<br>Na⁺ + Cl⁻ → NaCl':p>0?'Electron đang nhảy từ Na sang Cl…':'Na (Z = 11): 1 e lớp ngoài<br>Cl (Z = 17): 7 e lớp ngoài';
+  if(msg!==lm){lm=msg;$('st').innerHTML=msg}
+  if(!dr)lat.rotation.y+=.004;
+
+  for(let i=sparks.length-1;i>=0;i--){
+    const k=sparks[i];k.s.position.add(k.dir);k.life-=.025;k.s.material.opacity=Math.max(0,k.life);
+    if(k.life<=0){S.remove(k.s);sparks.splice(i,1)}
+  }
+  R.render(S,cam)})();
+
+/* ===== Hiệu ứng lắp ráp (từ trang tiếng Anh): các mảnh bay vào từ nhiều hướng ===== */
+const PIECES='.eb,h1,h2,.s>p,.hint,.box,.eq,.btn,.chip,.q-card,.qph';
+function assemble(slide){
+  slide.querySelectorAll(PIECES).forEach((el,i)=>{
+    const dx=(Math.random()*2-1)*340,dy=(Math.random()*2-1)*260+60,rot=(Math.random()*2-1)*35,delay=i*110+Math.random()*120;
+    el.animate([
+      {opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg) scale(.5)',filter:'blur(6px)'},
+      {opacity:1,transform:'none',filter:'blur(0px)'}
+    ],{duration:1000,delay:delay,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+  });
+}
+
+/* ===== Mưa ion: ký hiệu ion và electron rơi như mã số (kiểu công nghệ) ===== */
+(function(){
+  const layer=$('petals'),
+  items=[['Na⁺','#5ef2ff'],['Mg²⁺','#5ef2ff'],['K⁺','#5ef2ff'],['Ca²⁺','#5ef2ff'],['Al³⁺','#5ef2ff'],
+         ['Cl⁻','#ff5cf0'],['O²⁻','#ff5cf0'],['F⁻','#ff5cf0'],['S²⁻','#ff5cf0'],['N³⁻','#ff5cf0'],
+         ['e⁻','#ffe14d'],['e⁻','#ffe14d'],['NaCl','#a78bfa'],['+','#5ef2ff'],['−','#ff5cf0']];
+  for(let i=0;i<30;i++){
+    const it=items[i%items.length],e=document.createElement('span');
+    e.className='ion';e.textContent=it[0];
+    e.style.color=it[1];e.style.textShadow='0 0 10px '+it[1]+',0 0 22px '+it[1];
+    e.style.fontSize=(13+Math.random()*14)+'px';
+    e.style.left=Math.random()*98+'vw';
+    e.style.animationDuration=(10+Math.random()*12)+'s,'+(2+Math.random()*2.5)+'s';
+    e.style.animationDelay=(-Math.random()*22)+'s,'+(-Math.random()*3)+'s';
+    layer.appendChild(e);
+  }
+})();
+
+/* ===== Confetti ===== */
+function confettiBurst(x,y){
+  const cols=['#5ef2ff','#a78bfa','#ff5cf0','#ffe14d','#34d399'];
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');c.className='confetti';c.style.left=x+'px';c.style.top=y+'px';c.style.background=cols[i%cols.length];
+    const a=Math.random()*Math.PI*2,d=120+Math.random()*180;
+    c.style.setProperty('--dx',Math.cos(a)*d+'px');c.style.setProperty('--dy',Math.sin(a)*d+'px');
+    document.body.appendChild(c);setTimeout(()=>c.remove(),1300);
+  }
+}
+
+/* ===== Slide ===== */
+const sl=[...document.querySelectorAll('.s')],LAST=sl.length-1;
+function show(i){
+  cur=Math.max(0,Math.min(LAST,i));
+  sl.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  document.body.classList.toggle('on-quiz',cur===LAST);
+  $('cnt').textContent=String(cur+1).padStart(2,'0')+' / '+String(sl.length).padStart(2,'0');
+  $('bar').style.width=((cur+1)/sl.length*100)+'%';
+  $('pv').disabled=cur===0;$('nx').disabled=cur===LAST;
+  if(cur!==1)setHeroAtom(null,0xff5cf0);
+  if(cur===3){go=0;$('go').textContent='⚡ Chuyển electron'}
+  if(cur===4)go=1;
+  assemble(sl[cur])}
+$('pv').addEventListener('click',()=>show(cur-1));
+$('nx').addEventListener('click',()=>show(cur+1));
+$('backS').addEventListener('click',()=>show(LAST-1));
+$('go').addEventListener('click',()=>{go=go?0:1;$('go').textContent=go?'↺ Làm lại':'⚡ Chuyển electron'});
+addEventListener('keydown',e=>{if(cur===LAST)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}});
+let sx=null;addEventListener('touchstart',e=>{if(e.target.tagName!=='CANVAS')sx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;if(cur!==LAST&&Math.abs(d)>60)show(cur+(d<0?1:-1));sx=null},{passive:true});
+
+const data=[["F",7,"Nhận 1e","F⁻"],["O",6,"Nhận 2e","O²⁻"],["N",5,"Nhận 3e","N³⁻"],["S",6,"Nhận 2e","S²⁻"],["Cl",7,"Nhận 1e","Cl⁻"],
+["Na",1,"Nhường 1e","Na⁺"],["Mg",2,"Nhường 2e","Mg²⁺"],["K",1,"Nhường 1e","K⁺"],["Ca",2,"Nhường 2e","Ca²⁺"],["Al",3,"Nhường 3e","Al³⁺"]];
+$('chips').innerHTML=data.map((d,i)=>`<div class="chip" data-idx="${i}" style="--k:${i<5?'#ff5cf0':'#5ef2ff'}"><b>${d[0]}</b>${d[1]} e lớp ngoài<br>${d[2]}<br><b style="font-size:1.3em">${d[3]}</b></div>`).join('');
+$('chips').querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{
+  const idx=Number(c.dataset.idx);
+  $('chips').querySelectorAll('.chip').forEach(x=>x.classList.remove('sel'));
+  c.classList.add('sel');
+  setHeroAtom(data[idx][1],idx<5?0xff5cf0:0x5ef2ff);
+  spawnBurst(new THREE.Vector3(innerWidth>800?3.6:0,innerWidth>800?0:2.5,0),idx<5?0xff5cf0:0x5ef2ff,12);
+}));
+document.querySelectorAll('.box,.eq,.chip,.q-card').forEach(e=>e.classList.add('gl'));
+
+/* ===== Ảnh kết quả nghiêng 3D theo chuột ===== */
+const rimg=$('rimg');
+rimg.addEventListener('mousemove',e=>{
+  const r=rimg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  rimg.style.transform='perspective(700px) rotateY('+x*22+'deg) rotateX('+-y*22+'deg) scale(1.05)'});
+rimg.addEventListener('mouseleave',()=>rimg.style.transform='');
+rimg.addEventListener('error',()=>{rimg.hidden=true});
+
+/* ===== Trắc nghiệm: mỗi lần 1 câu, kết quả bằng hình dung.N / sai.N ===== */
+const EXT='.jpg'; // nếu file hình không có đuôi .jpg thì đổi thành ''
+const qData=[
+  {q:'Nguyên tử nhường hoặc nhận electron để đạt được điều gì?',opts:['Cấu hình electron bền vững','Tăng số proton hạt nhân','Giữ nguyên số electron'],a:0},
+  {q:'Khi nguyên tử nhường electron, đại lượng nào không đổi?',opts:['Số electron','Số proton','Điện tích nguyên tử'],a:1},
+  {q:'Nguyên tử Mg (2 e⁻ lớp ngoài) có xu hướng tạo ion nào?',opts:['Mg²⁻','Mg⁺','Mg²⁺'],a:2},
+  {q:'Nguyên tử Cl (7 e⁻ lớp ngoài) khi tạo Cl⁻ đã làm gì?',opts:['Nhường 1 electron','Nhận thêm 1 electron','Nhường 7 electron'],a:1},
+  {q:'Lực nào liên kết các ion Na⁺ và Cl⁻ trong muối ăn NaCl?',opts:['Lực hút tĩnh điện','Lực từ trường','Lực hấp dẫn'],a:0}
+];
+const TOTAL=qData.length;let qi=0,score=0;
+const st=qData.map(()=>({first:null,locked:false,last:null}));
+
+function resetPanel(){$('qph').hidden=false;rimg.hidden=true;$('fb').hidden=true;$('act').hidden=true}
+function renderQ(){
+  const it=qData[qi],s=st[qi];
+  $('qlabel').textContent='Câu '+(qi+1)+' / '+TOTAL;
+  $('qbar').style.width=(qi/TOTAL*100)+'%';
+  $('qtext').textContent=(qi+1)+'. '+it.q;
+  $('opts').innerHTML='';resetPanel();
+  it.opts.forEach((t,oi)=>{
+    const b=document.createElement('button');b.type='button';b.textContent=String.fromCharCode(65+oi)+'. '+t;
+    b.onclick=()=>choose(oi);$('opts').appendChild(b)});
+  if(s.locked){
+    const bs=$('opts').querySelectorAll('button');bs.forEach(b=>b.disabled=true);
+    bs[s.last].classList.add('correct');showResult(true)}
+}
+function choose(oi){
+  const it=qData[qi],s=st[qi];if(s.locked)return;
+  const ok=oi===it.a;
+  if(s.first===null){s.first=ok?'ok':'bad';if(ok)score++}
+  s.last=oi;
+  const bs=$('opts').querySelectorAll('button');
+  if(ok){
+    s.locked=true;bs.forEach(b=>b.disabled=true);bs[oi].classList.add('correct');
+    const r=bs[oi].getBoundingClientRect();confettiBurst(r.left+r.width/2,r.top+r.height/2);
+    spawnBurst(new THREE.Vector3(innerWidth>800?3.6:0,innerWidth>800?0:2.5,0),0x34d399,22);
+    showResult(true);
+  }else{
+    bs[oi].classList.add('wrong');bs[oi].disabled=true;showResult(false);
+  }
+}
+function showResult(ok){
+  $('qph').hidden=true;rimg.hidden=false;
+  rimg.src=(ok?'dung.':'sai.')+(qi+1)+EXT;
+  const fb=$('fb');fb.hidden=false;fb.className='fb '+(ok?'ok':'bad');
+  fb.textContent=ok?'Chính xác! Làm tốt lắm.':'Chưa đúng. Thử lại nhé!';
+  $('act').hidden=false;$('retry').hidden=ok;$('nextQ').hidden=!ok;
+  $('nextQ').textContent=qi===TOTAL-1?'Xem kết quả →':'Câu tiếp theo →';
+}
+$('retry').onclick=()=>{const s=st[qi];s.locked=false;s.last=null;renderQ()};
+$('nextQ').onclick=()=>{if(qi<TOTAL-1){qi++;renderQ()}else showFinal()};
+function showFinal(){
+  $('qcard').hidden=true;$('rarea').hidden=true;$('fin').hidden=false;
+  $('big').textContent=score+' / '+TOTAL;
+  const r=score/TOTAL;
+  $('fmsg').textContent=r>=.8?'Xuất sắc! Bạn đã nắm rất tốt nội dung bài.':r>=.5?'Khá tốt! Hãy xem lại các câu sai để nhớ lâu hơn.':'Cố lên! Bạn có thể làm lại để cải thiện điểm.';
+}
+$('restart').onclick=()=>{
+  qi=0;score=0;st.forEach(s=>{s.first=null;s.locked=false;s.last=null});
+  $('qcard').hidden=false;$('rarea').hidden=false;$('fin').hidden=true;renderQ();
+};
+renderQ();
+show(0);
+</script>
+</body>
+</html>
